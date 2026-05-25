@@ -1,12 +1,816 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Linal_sr</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Линейная алгебра · Самостоятельная</title>
+
+<!-- KaTeX для рендера формул -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$',  right: '$',  display: false},
+      {left: '\\[', right: '\\]', display: true},
+      {left: '\\(', right: '\\)', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+<!-- Шрифты -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0b0d12;
+    --bg-elevated: #12151d;
+    --bg-card: #161a23;
+    --line: #232732;
+    --text: #ece6d6;
+    --text-dim: #9a9384;
+    --text-muted: #6b6657;
+    --accent: #ffb547;
+    --accent-dim: #c98a2c;
+    --plasma: #ff5e3a;
+    --cyan: #6bcdfc;
+    --green: #7ddc8a;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.7;
+    font-weight: 380;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 181, 71, 0.06), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 100% 100%, rgba(107, 205, 252, 0.04), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  /* Шум поверх фона */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 80px 32px 120px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* --- HEADER --- */
+  header {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 48px;
+    margin-bottom: 80px;
+    position: relative;
+  }
+
+  .meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 56px;
+  }
+
+  .meta span::before {
+    content: "▸ ";
+    color: var(--accent);
+  }
+
+  h1.title {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
+    font-weight: 400;
+    font-size: clamp(48px, 9vw, 96px);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    margin: 0 0 24px;
+    font-style: italic;
+    color: var(--text);
+  }
+
+  h1.title em {
+    font-style: normal;
+    color: var(--accent);
+    font-weight: 300;
+  }
+
+  .subtitle {
+    font-family: 'Newsreader', serif;
+    font-size: 22px;
+    color: var(--text-dim);
+    max-width: 580px;
+    line-height: 1.5;
+    margin: 0;
+    font-style: italic;
+  }
+
+  /* --- TOC --- */
+  .toc {
+    background: var(--bg-elevated);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 32px;
+    margin-bottom: 100px;
+    position: relative;
+  }
+
+  .toc::before {
+    content: "INDEX";
+    position: absolute;
+    top: -10px;
+    left: 24px;
+    background: var(--bg);
+    padding: 0 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+  }
+
+  .toc ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    counter-reset: toc;
+  }
+
+  .toc li {
+    counter-increment: toc;
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--line);
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+  }
+
+  .toc li:last-child { border-bottom: none; }
+
+  .toc li::before {
+    content: "0" counter(toc);
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+    font-size: 13px;
+    min-width: 40px;
+  }
+
+  .toc a {
+    color: var(--text);
+    text-decoration: none;
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 400;
+    transition: color 0.2s;
+    flex: 1;
+  }
+
+  .toc a:hover { color: var(--accent); }
+
+  .toc .toc-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* --- SECTIONS --- */
+  section.chapter {
+    margin-bottom: 120px;
+    position: relative;
+  }
+
+  .chapter-number {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: 'opsz' 144, 'WONK' 1;
+    font-weight: 200;
+    font-size: clamp(120px, 22vw, 220px);
+    line-height: 0.85;
+    color: var(--accent);
+    opacity: 0.12;
+    position: absolute;
+    top: -40px;
+    left: -20px;
+    z-index: 0;
+    pointer-events: none;
+    font-style: italic;
+  }
+
+  .chapter-header {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 48px;
+    padding-top: 40px;
+  }
+
+  .chapter-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: inline-block;
+    padding: 4px 10px;
+    border: 1px solid var(--accent-dim);
+    border-radius: 2px;
+  }
+
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: 'opsz' 144, 'SOFT' 50;
+    font-weight: 350;
+    font-size: clamp(36px, 5vw, 54px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0 0 16px;
+    color: var(--text);
+  }
+
+  .chapter-lead {
+    font-family: 'Newsreader', serif;
+    font-size: 20px;
+    font-style: italic;
+    color: var(--text-dim);
+    line-height: 1.55;
+    max-width: 680px;
+    margin: 0;
+  }
+
+  h3 {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: 'opsz' 36;
+    font-weight: 500;
+    font-size: 26px;
+    margin: 56px 0 16px;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  h3::before {
+    content: "";
+    width: 28px;
+    height: 2px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin: 32px 0 12px;
+    font-weight: 500;
+  }
+
+  p { margin: 0 0 18px; }
+
+  strong { color: var(--text); font-weight: 600; }
+
+  em { font-style: italic; color: var(--text); }
+
+  a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent-dim); text-underline-offset: 3px; }
+
+  /* --- CARDS --- */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    padding: 32px;
+    margin: 28px 0;
+    border-radius: 2px;
+    position: relative;
+  }
+
+  .card.definition { border-left: 3px solid var(--cyan); }
+  .card.algorithm { border-left: 3px solid var(--accent); }
+  .card.example   { border-left: 3px solid var(--green); }
+  .card.warning   { border-left: 3px solid var(--plasma); }
+  .card.practice  { border-left: 3px solid var(--text-dim); background: var(--bg-elevated); }
+
+  .card-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .card.definition .card-label { color: var(--cyan); }
+  .card.algorithm .card-label  { color: var(--accent); }
+  .card.example .card-label    { color: var(--green); }
+  .card.warning .card-label    { color: var(--plasma); }
+  .card.practice .card-label   { color: var(--text-dim); }
+
+  /* --- LISTS --- */
+  ul, ol {
+    padding-left: 24px;
+    margin: 0 0 18px;
+  }
+
+  ul li, ol li {
+    margin-bottom: 10px;
+    padding-left: 6px;
+  }
+
+  ul li::marker { color: var(--accent); }
+  ol li::marker { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+
+  /* --- CODE / MATH BLOCKS --- */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    background: rgba(255, 181, 71, 0.08);
+    color: var(--accent);
+    padding: 2px 6px;
+    border-radius: 2px;
+  }
+
+  .step-block {
+    margin: 20px 0;
+    padding: 20px 24px;
+    background: rgba(255, 255, 255, 0.02);
+    border-left: 2px solid var(--text-muted);
+    border-radius: 2px;
+  }
+
+  .step-block .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  /* --- KaTeX overrides --- */
+  .katex { color: var(--text); font-size: 1.05em; }
+  .katex-display {
+    margin: 20px 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 8px 0;
+  }
+  .katex-display > .katex { color: var(--text); }
+
+  /* --- DECORATIVE DIVIDER --- */
+  .divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 60px 0;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+  }
+
+  .divider::before, .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--line), transparent);
+  }
+
+  /* --- FOOTER --- */
+  footer {
+    margin-top: 120px;
+    padding-top: 48px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  footer .signature {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 20px;
+    color: var(--accent);
+    letter-spacing: 0;
+    text-transform: none;
+    margin-bottom: 12px;
+    font-weight: 300;
+  }
+
+  /* --- RESPONSIVE --- */
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    .container { padding: 48px 20px 80px; }
+    .card { padding: 22px 18px; }
+    .meta { font-size: 10px; }
+    h3 { font-size: 22px; }
+    .chapter-number { left: -8px; top: -20px; }
+    .step-block { padding: 16px 18px; }
+    .katex-display { font-size: 0.85em; }
+  }
+
+  /* --- ANIMATIONS --- */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  header, .toc, section.chapter {
+    animation: fadeUp 0.8s ease-out both;
+  }
+
+  .toc { animation-delay: 0.15s; }
+  section.chapter:nth-of-type(1) { animation-delay: 0.3s; }
+  section.chapter:nth-of-type(2) { animation-delay: 0.4s; }
+  section.chapter:nth-of-type(3) { animation-delay: 0.5s; }
+
+  /* Selection */
+  ::selection {
+    background: var(--accent);
+    color: var(--bg);
+  }
+</style>
 </head>
 <body>
-    <h1>Linal_sr</h1>
-    <p>Добро пожаловать!</p>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="meta">
+      <span>НИУ ВШЭ · Школа дизайна × ФКН</span>
+      <span>Разработка игр и цифровых продуктов</span>
+      <span>Линейная алгебра · 1 курс</span>
+    </div>
+    <h1 class="title">Самостоятельная по&nbsp;<em>линалу</em></h1>
+    <p class="subtitle">Полный разбор трёх тем: ортогональное дополнение, ортогонализация Грама–Шмидта и канонический вид квадратичной формы. С теорией, алгоритмами, разобранными примерами и задачами для самопроверки.</p>
+  </header>
+
+  <!-- TOC -->
+  <nav class="toc">
+    <ol>
+      <li><a href="#orth">Базис ортогонального дополнения</a><span class="toc-meta">U⊥</span></li>
+      <li><a href="#gs">Ортогонализация Грама–Шмидта</a><span class="toc-meta">GS</span></li>
+      <li><a href="#qf">Канонический вид квадратичной формы</a><span class="toc-meta">Q(x)</span></li>
+    </ol>
+  </nav>
+
+  <!-- =========================================================
+       SECTION 1 — ORTHOGONAL COMPLEMENT
+  ========================================================== -->
+  <section class="chapter" id="orth">
+    <span class="chapter-number">01</span>
+    <div class="chapter-header">
+      <span class="chapter-tag">Тема 01 / Евклидово пространство</span>
+      <h2>Базис ортогонального дополнения</h2>
+      <p class="chapter-lead">Геометрически — это всё, что «перпендикулярно» данному подпространству. В геймдеве именно так строятся нормали к плоскостям, оси камеры и tangent-space для нормал-маппинга.</p>
+    </div>
+
+    <h3>Теория за две минуты</h3>
+
+    <div class="card definition">
+      <span class="card-label">Определение</span>
+      <p>Пусть $V$ — евклидово пространство со скалярным произведением $\langle \cdot, \cdot \rangle$, а $U \subseteq V$ — подпространство. <strong>Ортогональным дополнением</strong> подпространства $U$ называется множество</p>
+      <p>$$U^{\perp} = \{\, v \in V \;:\; \langle v, u \rangle = 0 \text{ для всех } u \in U \,\}.$$</p>
+      <p>Это тоже подпространство, и для конечномерного $V$ выполнено</p>
+      <p>$$\dim U + \dim U^{\perp} = \dim V, \qquad V = U \oplus U^{\perp}.$$</p>
+    </div>
+
+    <p>Идея простая: если $U$ задано базисом $a_1, \dots, a_k$, то вектор $v = (x_1, \dots, x_n)$ лежит в $U^{\perp}$ тогда и только тогда, когда он ортогонален каждому базисному вектору:</p>
+
+    <p>$$\langle v, a_1 \rangle = 0, \quad \langle v, a_2 \rangle = 0, \quad \dots, \quad \langle v, a_k \rangle = 0.$$</p>
+
+    <p>Это — однородная система линейных уравнений с $k$ уравнениями и $n$ неизвестными. Её фундаментальная система решений (ФСР) и будет искомым базисом ортогонального дополнения.</p>
+
+    <h3>Алгоритм</h3>
+
+    <div class="card algorithm">
+      <span class="card-label">Algorithm · U⊥</span>
+      <ol>
+        <li>Записать векторы из $U$ как <strong>строки</strong> матрицы $A$ (размера $k \times n$).</li>
+        <li>Решить однородную систему $A x = 0$ методом Гаусса.</li>
+        <li>Выделить свободные переменные. Их количество равно $n - \operatorname{rk} A = \dim U^{\perp}$.</li>
+        <li>Полагая поочерёдно одну свободную переменную равной 1, остальные — нулю, получить базисные векторы $v_1, \dots, v_{n-k}$.</li>
+        <li><strong>Проверка</strong>: $\langle v_i, a_j \rangle = 0$ для всех пар. Делайте её всегда — это страховка от арифметических ошибок.</li>
+      </ol>
+    </div>
+
+    <h3>Разобранный пример</h3>
+
+    <div class="card example">
+      <span class="card-label">Example · из стандартной задачи ФКН ВШЭ</span>
+
+      <p><strong>Условие.</strong> В пространстве $\mathbb{R}^4$ задано подпространство $U = \operatorname{span}(a_1, a_2)$, где</p>
+      <p>$$a_1 = (1,\, 2,\, -1,\, 1), \qquad a_2 = (2,\, 3,\, 0,\, -1).$$</p>
+      <p>Найти базис ортогонального дополнения $U^{\perp}$.</p>
+
+      <div class="step-block">
+        <span class="step-num">ШАГ 1 — записываем систему</span>
+        <p>Вектор $v = (x_1, x_2, x_3, x_4)$ лежит в $U^{\perp}$ тогда и только тогда, когда</p>
+        <p>$$\begin{cases} x_1 + 2x_2 - x_3 + x_4 = 0,\\ 2x_1 + 3x_2 + 0\cdot x_3 - x_4 = 0. \end{cases}$$</p>
+      </div>
+
+      <div class="step-block">
+        <span class="step-num">ШАГ 2 — гауссим матрицу</span>
+        <p>$$A = \begin{pmatrix} 1 & 2 & -1 & 1 \\ 2 & 3 & 0 & -1 \end{pmatrix} \xrightarrow{R_2 - 2R_1} \begin{pmatrix} 1 & 2 & -1 & 1 \\ 0 & -1 & 2 & -3 \end{pmatrix}$$</p>
+        <p>$$\xrightarrow{-R_2,\; R_1 - 2R_2} \begin{pmatrix} 1 & 0 & 3 & -5 \\ 0 & 1 & -2 & 3 \end{pmatrix}.$$</p>
+      </div>
+
+      <div class="step-block">
+        <span class="step-num">ШАГ 3 — свободные переменные</span>
+        <p>Главные переменные: $x_1, x_2$. Свободные: $x_3 = s$, $x_4 = t$. Откуда</p>
+        <p>$$x_1 = -3s + 5t, \qquad x_2 = 2s - 3t.$$</p>
+      </div>
+
+      <div class="step-block">
+        <span class="step-num">ШАГ 4 — фундаментальная система</span>
+        <p>При $s = 1, t = 0$: $\;v_1 = (-3,\, 2,\, 1,\, 0).$</p>
+        <p>При $s = 0, t = 1$: $\;v_2 = (5,\, -3,\, 0,\, 1).$</p>
+      </div>
+
+      <div class="step-block">
+        <span class="step-num">ШАГ 5 — проверка</span>
+        <p>$\langle v_1, a_1 \rangle = -3 + 4 - 1 + 0 = 0$ ✓<br>
+           $\langle v_1, a_2 \rangle = -6 + 6 + 0 + 0 = 0$ ✓<br>
+           $\langle v_2, a_1 \rangle = 5 - 6 + 0 + 1 = 0$ ✓<br>
+           $\langle v_2, a_2 \rangle = 10 - 9 + 0 - 1 = 0$ ✓</p>
+      </div>
+
+      <p><strong>Ответ:</strong> базис $U^{\perp} = \{(-3, 2, 1, 0),\; (5, -3, 0, 1)\}$, $\dim U^{\perp} = 2$.</p>
+    </div>
+
+    <div class="card warning">
+      <span class="card-label">Lifehack</span>
+      <p>Если $U$ задано не базисом, а <em>образующими</em>, лишние линейно-зависимые строки в матрице $A$ ничего не меняют — Гаусс их обнулит. Но в ответе $\dim U^{\perp} = n - \operatorname{rk}(A)$, а не $n - k$.</p>
+    </div>
+
+    <h3>Задачи для самопроверки</h3>
+
+    <div class="card practice">
+      <span class="card-label">Practice · prove yourself</span>
+      <ol>
+        <li>В $\mathbb{R}^4$ найдите базис $U^{\perp}$, где $U = \operatorname{span}\big((1, 1, 1, 1),\; (1, -1, 1, -1)\big)$.</li>
+        <li>В $\mathbb{R}^3$ найдите $U^{\perp}$ для $U = \operatorname{span}\big((2, -1, 3)\big)$. Сколько векторов в базисе?</li>
+        <li>В $\mathbb{R}^4$ дано $U = \operatorname{span}\big((1, 0, 2, 1),\; (0, 1, -1, 3),\; (1, 1, 1, 4)\big)$. Найдите $\dim U^{\perp}$ и сам базис. <em>Подсказка: проверьте, нет ли среди образующих линейной зависимости.</em></li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="divider">▲ ▲ ▲</div>
+
+  <!-- =========================================================
+       SECTION 2 — GRAM-SCHMIDT
+  ========================================================== -->
+  <section class="chapter" id="gs">
+    <span class="chapter-number">02</span>
+    <div class="chapter-header">
+      <span class="chapter-tag">Тема 02 / Ортогональные базисы</span>
+      <h2>Ортогонализация Грама–Шмидта</h2>
+      <p class="chapter-lead">Превращаем произвольный линейно независимый набор векторов в ортогональный (или ортонормированный) базис того же подпространства. Это базовая процедура, без которой нельзя ни в QR-разложении, ни в построении локальных систем координат на поверхности.</p>
+    </div>
+
+    <h3>Геометрический смысл</h3>
+
+    <p>На каждом шаге мы берём очередной вектор $a_k$ и «вычитаем» из него ортогональные проекции на уже построенные ортогональные направления $b_1, \dots, b_{k-1}$. Остаётся компонента, перпендикулярная им всем.</p>
+
+    <div class="card definition">
+      <span class="card-label">Определение</span>
+      <p>Дана линейно независимая система $\{a_1, a_2, \dots, a_m\}$ в евклидовом пространстве. Строим ортогональную систему $\{b_1, b_2, \dots, b_m\}$ с условием $\operatorname{span}(b_1, \dots, b_k) = \operatorname{span}(a_1, \dots, a_k)$ для всех $k$:</p>
+
+      <p>$$b_1 = a_1,$$</p>
+      <p>$$b_k = a_k - \sum_{i=1}^{k-1} \frac{\langle a_k, b_i \rangle}{\langle b_i, b_i \rangle}\, b_i, \quad k = 2, 3, \dots, m.$$</p>
+
+      <p>Для получения ортонормированного базиса дополнительно нормируем:</p>
+      <p>$$e_k = \frac{b_k}{\|b_k\|}, \qquad \|b_k\| = \sqrt{\langle b_k, b_k \rangle}.$$</p>
+    </div>
+
+    <h3>Алгоритм по шагам</h3>
+
+    <div class="card algorithm">
+      <span class="card-label">Algorithm · Gram–Schmidt</span>
+      <ol>
+        <li>Первый вектор не трогаем: $b_1 := a_1$.</li>
+        <li>На шаге $k$ вычисляем коэффициенты Фурье $\mu_{ki} = \dfrac{\langle a_k, b_i \rangle}{\langle b_i, b_i \rangle}$ для $i = 1, \dots, k-1$.</li>
+        <li>Полагаем $b_k = a_k - \mu_{k1} b_1 - \mu_{k2} b_2 - \dots - \mu_{k,k-1} b_{k-1}$.</li>
+        <li>После каждого шага <strong>проверяйте</strong> ортогональность: $\langle b_k, b_i \rangle = 0$ для всех $i < k$.</li>
+        <li>В самом конце (если нужно ОНБ) нормируйте: $e_k = b_k / \|b_k\|$.</li>
+      </ol>
+    </div>
+
+    <div class="card warning">
+      <span class="card-label">Подводный камень</span>
+      <p>Если после очередного шага получился $b_k = 0$, значит, $a_k$ оказался <em>линейно зависим</em> с предыдущими. Это сигнал, что вы либо ошиблись в арифметике, либо изначально набор не был ЛНЗ.</p>
+    </div>
+
+    <h3>Разобранный пример</h3>
+
+    <div class="card example">
+      <span class="card-label">Example · классическая задача из задачника ВШЭ</span>
+
+      <p><strong>Условие.</strong> В $\mathbb{R}^4$ дана система</p>
+      <p>$$a_1 = (1, 1, 1, 1), \quad a_2 = (3, 3, -1, -1), \quad a_3 = (-2, 0, 6, 8).$$</p>
+      <p>Применить процесс Грама–Шмидта и построить ортонормированный базис подпространства $\operatorname{span}(a_1, a_2, a_3)$.</p>
+
+      <div class="step-block">
+        <span class="step-num">ШАГ 1 — берём первый вектор</span>
+        <p>$b_1 = a_1 = (1, 1, 1, 1)$.</p>
+        <p>$\langle b_1, b_1 \rangle = 1 + 1 + 1 + 1 = 4$.</p>
+      </div>
+
+      <div class="step-block">
+        <span class="step-num">ШАГ 2 — строим b₂</span>
+        <p>Считаем скалярное произведение:</p>
+        <p>$\langle a_2, b_1 \rangle = 3 + 3 - 1 - 1 = 4$.</p>
+        <p>Коэффициент: $\mu_{21} = 4 / 4 = 1$. Тогда</p>
+        <p>$$b_2 = a_2 - 1 \cdot b_1 = (3-1,\, 3-1,\, -1-1,\, -1-1) = (2, 2, -2, -2).$$</p>
+        <p>$\langle b_2, b_2 \rangle = 4 + 4 + 4 + 4 = 16$.</p>
+        <p><em>Проверка:</em> $\langle b_1, b_2 \rangle = 2 + 2 - 2 - 2 = 0$ ✓</p>
+      </div>
+
+      <div class="step-block">
+        <span class="step-num">ШАГ 3 — строим b₃</span>
+        <p>$\langle a_3, b_1 \rangle = -2 + 0 + 6 + 8 = 12$, откуда $\mu_{31} = 12 / 4 = 3$.</p>
+        <p>$\langle a_3, b_2 \rangle = -4 + 0 - 12 - 16 = -32$, откуда $\mu_{32} = -32 / 16 = -2$.</p>
+        <p>Тогда</p>
+        <p>$$b_3 = a_3 - 3 b_1 - (-2) b_2 = a_3 - 3 b_1 + 2 b_2.$$</p>
+        <p>Покомпонентно: $b_3 = (-2 - 3 + 4,\; 0 - 3 + 4,\; 6 - 3 - 4,\; 8 - 3 - 4) = (-1, 1, -1, 1).$</p>
+        <p>$\langle b_3, b_3 \rangle = 1 + 1 + 1 + 1 = 4$.</p>
+        <p><em>Проверка:</em> $\langle b_1, b_3 \rangle = -1 + 1 - 1 + 1 = 0$ ✓<br>
+           $\langle b_2, b_3 \rangle = -2 + 2 + 2 - 2 = 0$ ✓</p>
+      </div>
+
+      <div class="step-block">
+        <span class="step-num">ШАГ 4 — нормировка</span>
+        <p>$\|b_1\| = 2$, $\|b_2\| = 4$, $\|b_3\| = 2$. Получаем ОНБ:</p>
+        <p>$$e_1 = \tfrac{1}{2}(1, 1, 1, 1),$$</p>
+        <p>$$e_2 = \tfrac{1}{2}(1, 1, -1, -1),$$</p>
+        <p>$$e_3 = \tfrac{1}{2}(-1, 1, -1, 1).$$</p>
+      </div>
+
+      <p><strong>Ответ:</strong> $\{e_1, e_2, e_3\}$ — ортонормированный базис искомого подпространства.</p>
+    </div>
+
+    <h3>Задачи для самопроверки</h3>
+
+    <div class="card practice">
+      <span class="card-label">Practice</span>
+      <ol>
+        <li>Ортогонализуйте в $\mathbb{R}^3$: $a_1 = (1, 0, 1)$, $a_2 = (1, 1, 0)$, $a_3 = (0, 1, 1)$.</li>
+        <li>В $\mathbb{R}^4$ постройте ОНБ для $\operatorname{span}\big((1, 2, 2, -1),\; (1, 1, -5, 3),\; (3, 2, 8, -7)\big)$. <em>Будьте внимательны: один из них может оказаться зависимым.</em></li>
+        <li>В пространстве многочленов степени $\leq 2$ со скалярным произведением $\langle p, q \rangle = \int_{-1}^{1} p(t)q(t)\, dt$ постройте ОНБ из системы $1, t, t^2$. <em>(Получите полиномы Лежандра — это они и есть.)</em></li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="divider">▲ ▲ ▲</div>
+
+  <!-- =========================================================
+       SECTION 3 — QUADRATIC FORM
+  ========================================================== -->
+  <section class="chapter" id="qf">
+    <span class="chapter-number">03</span>
+    <div class="chapter-header">
+      <span class="chapter-tag">Тема 03 / Квадратичные формы</span>
+      <h2>Канонический вид квадратичной формы</h2>
+      <p class="chapter-lead">Любую квадратичную форму можно линейной заменой переменных привести к сумме квадратов — это и есть «канонический вид». В геометрии так классифицируются кривые и поверхности второго порядка, в численных методах — определяется тип критической точки.</p>
+    </div>
+
+    <h3>База</h3>
+
+    <div class="card definition">
+      <span class="card-label">Определение</span>
+      <p>Квадратичной формой от $n$ переменных называется однородный многочлен второй степени:</p>
+      <p>$$q(x) = \sum_{i, j = 1}^{n} a_{ij} x_i x_j, \quad a_{ij} = a_{ji}.$$</p>
+      <p>Её можно записать как $q(x) = x^T A x$, где $A$ — симметрическая матрица $n \times n$.</p>
+      <p>Форма имеет <strong>канонический вид</strong>, если</p>
+      <p>$$q(y) = \lambda_1 y_1^2 + \lambda_2 y_2^2 + \dots + \lambda_n y_n^2,$$</p>
+      <p>то есть все смешанные произведения $y_i y_j$ (при $i \ne j$) отсутствуют.</p>
+    </div>
+
+    <h3>Три метода приведения</h3>
+
+    <ul>
+      <li><strong>Метод Лагранжа</strong> — последовательное выделение полных квадратов. Самый прямой и универсальный.</li>
+      <li><strong>Метод Якоби</strong> — через угловые миноры (если все они ненулевые).</li>
+      <li><strong>Ортогональное преобразование</strong> — через собственные значения матрицы $A$. Даёт «приведение к главным осям», но требует решать характеристическое уравнение.</li>
+    </ul>
+
+    <p>Для самостоятельной обычно ждут именно <strong>Лагранжа</strong> — разбираем его.</p>
+
+    <h3>Алгоритм Лагранжа</h3>
+
+    <div class="card algorithm">
+      <span class="card-label">Algorithm · Lagrange</span>
+      <ol>
+        <li>Найдите переменную, входящую в форму с ненулевым квадратом (например, $x_1^2$).</li>
+        <li>Соберите <em>все</em> члены, содержащие $x_1$, и дополните до полного квадрата.</li>
+        <li>Обозначьте $y_1 := \text{(линейное выражение под квадратом)}$, остальное оставьте в старых переменных.</li>
+        <li>Повторите для оставшейся формы от $x_2, \dots, x_n$.</li>
+        <li>Если ни одного квадрата нет, но есть произведение $x_i x_j$ — сделайте замену $x_i = u + v$, $x_j = u - v$. Появится $u^2 - v^2$, дальше — обычным алгоритмом.</li>
+      </ol>
+    </div>
+
+    <div class="card warning">
+      <span class="card-label">Закон инерции Сильвестра</span>
+      <p>Канонический вид не единственен — коэффициенты $\lambda_i$ зависят от замены. Но <strong>количество положительных, отрицательных и нулевых коэффициентов — инварианты формы</strong>. Эта тройка $(p, q, r)$ называется <em>сигнатурой</em>.</p>
+    </div>
+
+    <h3>Разобранный пример</h3>
+
+    <div class="card example">
+      <span class="card-label">Example · стандартный тип из самостоятельных ВШЭ</span>
+
+      <p><strong>Условие.</strong> Привести квадратичную форму к каноническому виду методом Лагранжа и указать её сигнатуру:</p>
+      <p>$$q(x_1, x_2, x_3) = 2x_1^2 + x_2^2 - 4x_1 x_2 - 4 x_2 x_3.$$</p>
+
+      <div class="step-block">
+        <span class="step-num">ШАГ 1 — выделяем полный квадрат по x₁</span>
+        <p>Собираем все члены с $x_1$: это $2x_1^2 - 4x_1 x_2$. Выносим двойку:</p>
+        <p>$$2x_1^2 - 4x_1 x_2 = 2\big(x_1^2 - 2x_1 x_2\big) = 2\big((x_1 - x_2)^2 - x_2^2\big) = 2(x_1 - x_2)^2 - 2x_2^2.$$</p>
+        <p>Подставляем обратно:</p>
+        <p>$$q = 2(x_1 - x_2)^2 - 2x_2^2 + x_2^2 - 4x_2 x_3 = 2(x_1 - x_2)^2 - x_2^2 - 4 x_2 x_3.$$</p>
+      </div>
+
+      <div class="step-block">
+        <span class="step-num">ШАГ 2 — выделяем полный квадрат по x₂</span>
+        <p>Остаточная часть: $-x_2^2 - 4 x_2 x_3 = -\big(x_2^2 + 4 x_2 x_3\big) = -\big((x_2 + 2x_3)^2 - 4 x_3^2\big)$.</p>
+        <p>То есть $-x_2^2 - 4 x_2 x_3 = -(x_2 + 2x_3)^2 + 4 x_3^2$.</p>
+        <p>Подставляем:</p>
+        <p>$$q = 2(x_1 - x_2)^2 - (x_2 + 2x_3)^2 + 4 x_3^2.$$</p>
+      </div>
+
+      <div class="step-block">
+        <span class="step-num">ШАГ 3 — записываем замену</span>
+        <p>$$y_1 = x_1 - x_2, \quad y_2 = x_2 + 2x_3, \quad y_3 = x_3.$$</p>
+        <p>Канонический вид:</p>
+        <p>$$q = 2 y_1^2 - y_2^2 + 4 y_3^2.$$</p>
+      </div>
+
+      <div class="step-block">
+        <span class="step-num">ШАГ 4 — сигнатура</span>
+        <p>Положительных коэффициентов: $2$ (при $y_1^2$ и $y_3^2$). Отрицательных: $1$ (при $y_2^2$). Нулевых: $0$.</p>
+        <p>Сигнатура $(p, q, r) = (2, 1, 0)$. Форма <strong>невырождена</strong> и <strong>знакопеременна</strong>.</p>
+      </div>
+
+      <p><strong>Ответ:</strong> $q = 2y_1^2 - y_2^2 + 4y_3^2$; сигнатура $(2, 1, 0)$.</p>
+    </div>
+
+    <div class="card warning">
+      <span class="card-label">Кейс «нет квадратов»</span>
+      <p>Если форма выглядит как $q = 2 x_1 x_2 + x_1 x_3$ — ни одного $x_i^2$ нет. Делаем замену $x_1 = u_1 + u_2$, $x_2 = u_1 - u_2$:</p>
+      <p>$$2 x_1 x_2 = 2(u_1 + u_2)(u_1 - u_2) = 2 u_1^2 - 2 u_2^2.$$</p>
+      <p>Появляются квадраты — дальше Лагранж работает.</p>
+    </div>
+
+    <h3>Задачи для самопроверки</h3>
+
+    <div class="card practice">
+      <span class="card-label">Practice</span>
+      <ol>
+        <li>Приведите к каноническому виду методом Лагранжа: $q = x_1^2 + 2 x_2^2 + 5 x_3^2 + 2 x_1 x_2 + 4 x_1 x_3 + 2 x_2 x_3.$ Найдите сигнатуру.</li>
+        <li>Дана форма $q = x_1 x_2 + x_1 x_3 + x_2 x_3$. Покажите, что она знакопеременна, и найдите её канонический вид. <em>Подсказка: квадратов нет — используйте замену.</em></li>
+        <li>При каких значениях $\alpha$ форма $q = x_1^2 + \alpha x_2^2 + 2 x_1 x_2 + 4 x_2 x_3 + x_3^2$ положительно определена? <em>(Критерий Сильвестра: все главные миноры $> 0$.)</em></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="signature">good luck on the самостоятельная</div>
+    <div>END · конспект · линейная алгебра · 2026</div>
+  </footer>
+
+</div>
+
 </body>
 </html>
